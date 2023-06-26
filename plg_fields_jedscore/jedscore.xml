@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<extension type="plugin" group="fields" method="upgrade">
+	<name>plg_fields_jedscore</name>	
+	<author>Olivier Buisard</author>
+	<creationDate>06/25/2023</creationDate>
+	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
+	<license>GNU General Public License version 3 or later</license>
+	<authorEmail>olivier.buisard@simplifyyourweb.com</authorEmail>
+	<authorUrl>https://simplifyyourweb.com</authorUrl>
+	<version>2.0.0</version>
+	<description>PLG_FIELDS_JEDSCORE_XML_DESCRIPTION</description>
+	<scriptfile>installer.php</scriptfile>
+	<namespace path="src">SYW\Plugin\Fields\JEDScore</namespace>
+	
+	<files>
+		<folder>params</folder>
+		<folder plugin="jedscore">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<filename>license.txt</filename>
+	</files>
+	
+	<languages>
+		<language tag="en-GB">language/en-GB/en-GB.plg_fields_jedscore.ini</language>
+		<language tag="en-GB">language/en-GB/en-GB.plg_fields_jedscore.sys.ini</language>
+	</languages>
+</extension>

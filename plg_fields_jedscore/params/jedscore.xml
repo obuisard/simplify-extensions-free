@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+	<fields name="fieldparams">
+		<fieldset name="fieldparams">
+			<field name="score" type="radio" default="1" layout="joomla.form.field.radio.switcher"
+				label="PLG_FIELDS_JEDSCORE_FIELD_SCORE_LABEL"
+				description="PLG_FIELDS_JEDSCORE_FIELD_SCORE_DESC">
+				<option value="0">JHIDE</option>
+				<option value="1">JSHOW</option>
+			</field>
+		</fieldset>
+	</fields>
+</form>
