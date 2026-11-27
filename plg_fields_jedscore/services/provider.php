@@ -28,10 +28,12 @@ return new class () implements ServiceProviderInterface {
             PluginInterface::class,
             function (Container $container) {
                 $dispatcher = $container->get(DispatcherInterface::class);
-                $plugin     = new JEDScore(
+                
+                $plugin = new JEDScore(
                     $dispatcher,
                     (array) PluginHelper::getPlugin('fields', 'jedscore')
                 );
+                
                 $plugin->setApplication(Factory::getApplication());
 
                 return $plugin;
