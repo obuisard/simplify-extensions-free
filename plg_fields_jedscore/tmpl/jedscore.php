@@ -69,7 +69,10 @@ if (empty($result)) {
 	}
 }
 
-$last_review_date = new Date($result['last_review_time']);
+$last_review_date = '';
+if (!empty($result['last_review_time'])) {
+    $last_review_date = (new Date($result['last_review_time']))->format('M d, Y');
+}
 
 // stars
 
@@ -131,7 +134,7 @@ Factory::getDocument()->getWebAssetManager()->addInlineStyle(SYWStylesheets::com
 	<?php if ($result['num_reviews'] == 0) : ?>
 		<a href="<?php echo $value ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('PLG_FIELDS_JEDSCORE_REVIEWITFIRST') ?></a>
 	<?php else : ?>
-		<span><?php echo Text::sprintf('PLG_FIELDS_JEDSCORE_LASTREVIEWED', $last_review_date->format('M d, Y')) ?>.</span> <a href="<?php echo $value ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('PLG_FIELDS_JEDSCORE_REVIEWIT') ?></a>
+		<span><?php echo Text::sprintf('PLG_FIELDS_JEDSCORE_LASTREVIEWED', $last_review_date) ?>.</span> <a href="<?php echo $value ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('PLG_FIELDS_JEDSCORE_REVIEWIT') ?></a>
 	<?php endif; ?>
 	</div>
 </div>
