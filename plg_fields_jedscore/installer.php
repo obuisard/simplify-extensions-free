@@ -7,7 +7,6 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\Folder;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerHelper;
@@ -163,6 +162,11 @@ class PlgFieldsJEDScoreInstallerScript extends InstallerScript
         }
 
         $tmpInstaller = new Installer();
+        
+        // Joomla 6+ requires the database to be set explicitly
+        if (method_exists($tmpInstaller, 'setDatabase')) {
+            $tmpInstaller->setDatabase(Factory::getDbo());
+        }
 
         if ($installation_type === 'install') {
             return $tmpInstaller->install($package['dir']);
@@ -176,7 +180,7 @@ class PlgFieldsJEDScoreInstallerScript extends InstallerScript
 	 */
 	private function installOrUpdateLibrary($installer)
 	{
-	    if (!Folder::exists(JPATH_ROOT . '/libraries/syw') || !Folder::exists(JPATH_ROOT . '/plugins/system/syw')) {
+	    if (!is_dir(JPATH_ROOT . '/libraries/syw') || !is_dir(JPATH_ROOT . '/plugins/system/syw')) {
 
 	        if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary')) {
 	            Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_INSTALLFAILED').'<br /><a href="'.$this->libraryDownloadLink.'" target="_blank">'.Text::_('SYWLIBRARY_DOWNLOAD').'</a>', 'error');
