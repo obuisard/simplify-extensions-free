@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
 	<name>PKG_SYWLIBRARY</name>
 	<author>Olivier Buisard</author>
-	<creationDate>11/26/2026</creationDate>
+	<creationDate>12/04/2026</creationDate>
 	<packagename>sywlibrary</packagename>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
