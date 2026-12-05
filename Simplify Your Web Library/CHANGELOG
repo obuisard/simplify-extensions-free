@@ -1,0 +1,5 @@
+2.8.0
+~Escaped plain text fields in template/layout files
+~Fields: Bind field id in database queries
+~SywimagefilepreviewField: replace the onclick attribute
++Image: Created is_safe_local_path and is_safe_remote_url

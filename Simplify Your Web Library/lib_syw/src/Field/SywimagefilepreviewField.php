@@ -105,6 +105,42 @@ class SywimagefilepreviewField extends FormField
 			');
 		}
 
+		if ($this->clear) {
+			$wam->addInlineScript('
+				if (!window.sywImageRemoveBound) {
+					window.sywImageRemoveBound = true;
+					document.addEventListener("click", function (e) {
+						var btn = e.target.closest(".js-image-remove");
+						if (!btn) {
+							return;
+						}
+						e.preventDefault();
+						var baseId = btn.getAttribute("data-field-id");
+						if (!baseId) {
+							return;
+						}
+						var preview = document.getElementById(baseId + "_preview");
+						if (preview) {
+							preview.querySelector(".image_preview").style.display = "none";
+							preview.querySelector(".no_preview").style.display = "block";
+						}
+						var filenameInput = document.getElementById(baseId + "_filename");
+						if (filenameInput) {
+							filenameInput.value = "";
+						}
+						var hiddenInput = document.getElementById(baseId);
+						if (hiddenInput) {
+							hiddenInput.value = "";
+						}
+						var fileInput = document.getElementById(baseId + "_file");
+						if (fileInput) {
+							fileInput.value = "";
+						}
+					});
+				}
+			');
+		}
+
         // Initialize some field attributes.
         $accept = $this->element['accept'] ? ' accept="' . (string) $this->element['accept'] . '"' : ' accept=".gif,.jpg,.png"';
         $size = $this->element['size'] ? ' size="' . (int) $this->element['size'] . '"' : '';
@@ -155,13 +191,7 @@ class SywimagefilepreviewField extends FormField
 			// clear button
 			if ($this->clear) {
 
-				$onclick = 'document.getElementById(\'' . $this->id . '_preview\').querySelector(\'.image_preview\').style.display = \'none\';';
-				$onclick .= 'document.getElementById(\'' . $this->id . '\').value = \'\';';
-				$onclick .= 'document.getElementById(\'' . $this->id . '_file\').value = \'\';';
-				$onclick .= 'document.getElementById(\'' . $this->id . '_preview\').querySelector(\'.no_preview\').style.display = \'block\';';
-				$onclick .= 'return false;';
-
-				$html .= '<br /><br /><button onclick="' . $onclick . '" class="btn btn-sm btn-danger">' . Text::_('JACTION_DELETE') . '</button>';
+				$html .= '<br /><br /><button type="button" class="btn btn-sm btn-danger js-image-remove" data-field-id="' . $this->id . '">' . Text::_('JACTION_DELETE') . '</button>';
 			}
 
 			$html .= '</div>';
@@ -184,13 +214,8 @@ class SywimagefilepreviewField extends FormField
 
 			if ($this->clear) {
 
-				$onclick = 'document.getElementById(\'' . $this->id . '_filename\').value = \'\';';
-				$onclick .= 'document.getElementById(\'' . $this->id . '\').value = \'\';';
-				$onclick .= 'document.getElementById(\'' . $this->id . '_file\').value = \'\';';
-				$onclick .= 'return false;';
+				$html .= '<button type="button" class="btn btn-sm btn-danger js-image-remove" data-field-id="' . $this->id . '">' . Text::_('JACTION_DELETE') . '</button>';
 
-				$html .= '<button onclick="' . $onclick . '" class="btn btn-sm btn-danger">' . Text::_('JACTION_DELETE') . '</button>';
-				
 				$html .= '</div>';
 			}
         }
