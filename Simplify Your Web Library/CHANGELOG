@@ -1,4 +1,5 @@
-2.8.0
+Simplify Your Web Extensions Library 2.8.0
+========================
 ~Escaped plain text fields in template/layout files
 ~Fields: Bind field id in database queries
 ~SywimagefilepreviewField: replace the onclick attribute
