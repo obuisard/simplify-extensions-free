@@ -1,0 +1,5 @@
+SYWIcon 3.0.0
+=============
+~Move to new plugin structure
+~Escaped plain text fields in template/layout files
+Packaged with the Extensions Library v2.8.0
