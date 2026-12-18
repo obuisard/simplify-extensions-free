@@ -2,14 +2,14 @@
 <extension type="package" method="upgrade">
 	<name>PKG_LATESTNEWSENHANCED</name>
 	<author>Olivier Buisard</author>
-	<creationDate>10/07/2016</creationDate>
+	<creationDate>12/14/2026</creationDate>
 	<packagename>latestnewsenhanced</packagename>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
 	<url>https://simplifyyourweb.com</url>
 	<packager>Olivier Buisard</packager>
  	<packagerurl>https://simplifyyourweb.com</packagerurl>
-	<version>7.4.0</version>
+	<version>7.5.0</version>
 	<changelogurl>https://updates.simplifyyourweb.com/free/latestnewsenhanced/changelog.xml</changelogurl>
 	<description>PKG_LATESTNEWSENHANCED_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>

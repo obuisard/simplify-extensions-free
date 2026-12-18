@@ -122,7 +122,7 @@ class ContentHelper
 			if ($option === 'com_content' && $view === 'article') {
 				$temp = $jinput->getString('id');
 				$temp = explode(':', $temp);
-				$item_on_page_id = $temp[0];
+				$item_on_page_id = (int) $temp[0];
 			}
 
 			if ($item_on_page_id) {
@@ -181,7 +181,7 @@ class ContentHelper
 			if ($get_the_tags) {
 				$temp = $jinput->getString('id');
 				$temp = explode(':', $temp);
-				$item_on_page_id = $temp[0];
+				$item_on_page_id = (int) $temp[0];
 
 				if ($item_on_page_id) {
 					$helper_tags = new TagsHelper();

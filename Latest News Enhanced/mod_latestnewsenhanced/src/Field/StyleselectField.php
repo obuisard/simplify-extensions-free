@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use SYW\Library\Field\DynamicsingleselectField;
+use SYW\Module\LatestNewsEnhanced\Site\Helper\AssetLocator;
 
 class StyleselectField extends DynamicsingleselectField
 {
@@ -25,10 +26,10 @@ class StyleselectField extends DynamicsingleselectField
 
 		$lang = Factory::getLanguage();
 
-		$path = '/media/mod_latestnewsenhanced/styles/themes';
+		$path = 'themes'; // core, add-ons and Pro (from the images)
 		$imagepath = '/media/mod_latestnewsenhanced/images/themes';
 
-		$optionsArray = Folder::folders(JPATH_SITE.$path);
+		$optionsArray = AssetLocator::getNamesWithImages($path);
 
 		foreach ($optionsArray as $option) {
 			
@@ -57,7 +58,7 @@ class StyleselectField extends DynamicsingleselectField
 				$image_hover = Uri::root(true) . $imagepath . '/' . $option . '_hover.png';
 			}
 
-			if (is_file(JPATH_ROOT.$path.'/'.$option.'/style.css.php')) {
+			if (AssetLocator::exists('css', $path . '/' . $option)) {
 				$options[] = array($option, $translated_option, $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover);
 			} else {
 				$options_disabled[] = array($option, $translated_option . ' (Pro)', $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover, 'disabled', 'Pro');

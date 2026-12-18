@@ -9,6 +9,7 @@ namespace SYW\Module\LatestNewsEnhanced\Site\Cache;
 defined('_JEXEC') or die;
 
 use SYW\Library\HeaderFilesCache;
+use SYW\Module\LatestNewsEnhanced\Site\Helper\AssetLocator;
 
 class CSSFileCache extends HeaderFilesCache
 {
@@ -348,15 +349,15 @@ class CSSFileCache extends HeaderFilesCache
 		//$this->sendHttpHeaders('css');
 
 		if ($colortheme) {
-			include JPATH_ROOT . '/media/mod_latestnewsenhanced/styles/colors/'.$colortheme.'/style.css.php';
+			echo AssetLocator::render('css', 'colors/'.$colortheme, $this->params);
 		}
-		include JPATH_ROOT . '/media/mod_latestnewsenhanced/styles/style.css.php';
-		include JPATH_ROOT . '/media/mod_latestnewsenhanced/styles/themes/'.$overall.'/style.css.php';
+		echo AssetLocator::render('css', 'base', $this->params);
+		echo AssetLocator::render('css', 'themes/'.$overall, $this->params);
 		if ($calendar) {
-			include JPATH_ROOT . '/media/mod_latestnewsenhanced/styles/calendars/'.$calendar.'/style.css.php';
+			echo AssetLocator::render('css', 'calendars/'.$calendar, $this->params);
 		}
 		if ($animation) {
-			include JPATH_ROOT . '/media/mod_latestnewsenhanced/styles/animations/'.$animation.'/style.css.php';
+			echo AssetLocator::render('css', 'animations/'.$animation, $this->params);
 		}
 
 		// image CSS filters

@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use SYW\Library\Field\DynamicsingleselectField;
+use SYW\Module\LatestNewsEnhanced\Site\Helper\AssetLocator;
 
 class ColorthemeselectField extends DynamicsingleselectField
 {
@@ -25,12 +26,12 @@ class ColorthemeselectField extends DynamicsingleselectField
 
 		$lang = Factory::getLanguage();
 
-		$path = '/media/mod_latestnewsenhanced/styles/colors';
+		$path = 'colors'; // core, add-ons and Pro (from the images)
 		$imagepath = '/media/mod_latestnewsenhanced/images/colors';
 		
 		$options[] = array('', Text::_('JGLOBAL_INHERIT'), '', '');
 
-		$optionsArray = Folder::folders(JPATH_SITE.$path);
+		$optionsArray = AssetLocator::getNamesWithImages($path);
 
 		foreach ($optionsArray as $option) {
 			

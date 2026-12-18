@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use SYW\Library\Field\DynamicsingleselectField;
+use SYW\Module\LatestNewsEnhanced\Site\Helper\AssetLocator;
 
 class AnimationselectField extends DynamicsingleselectField
 {
@@ -25,12 +26,12 @@ class AnimationselectField extends DynamicsingleselectField
 
 		$lang = Factory::getLanguage();
 
-		$path = '/media/mod_latestnewsenhanced/styles/animations';
+		$path = 'animations'; // core, add-ons and Pro (from the images)
 		$imagepath = '/media/mod_latestnewsenhanced/images/animations';
 
 		$options[] = array('', Text::_('JNONE'), '', Uri::root(true).'/media/mod_latestnewsenhanced/images/select_no.png');
 
-		$optionsArray = Folder::folders(JPATH_SITE.$path);
+		$optionsArray = AssetLocator::getNamesWithImages($path);
 
 		foreach ($optionsArray as $option) {
 
@@ -66,7 +67,7 @@ class AnimationselectField extends DynamicsingleselectField
 					$badge = 'javascript';
 				}
 
-				if (is_file(JPATH_ROOT.$path.'/'.$option.'/style.css.php')) {
+				if (AssetLocator::exists('css', $path . '/' . $option)) {
 					$options[] = array($option, $translated_option, $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover, false, $badge);
 				} else {
 					$options_disabled[] = array($option, $translated_option . ' (Pro)', $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover, true, 'Pro,' . $badge);
