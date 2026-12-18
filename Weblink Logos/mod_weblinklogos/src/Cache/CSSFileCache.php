@@ -9,6 +9,7 @@ namespace SYW\Module\WeblinkLogos\Site\Cache;
 defined('_JEXEC') or die;
 
 use SYW\Library\HeaderFilesCache;
+use SYW\Module\WeblinkLogos\Site\Helper\AssetLocator;
 
 class CSSFileCache extends HeaderFilesCache
 {
@@ -215,7 +216,7 @@ class CSSFileCache extends HeaderFilesCache
 		// set the header
 		//$this->sendHttpHeaders('css');
 
-		include JPATH_ROOT . '/media/mod_weblinklogos/styles/style.css.php';
+		echo AssetLocator::render('base', $this->params);
 
 		// image CSS filters
 
