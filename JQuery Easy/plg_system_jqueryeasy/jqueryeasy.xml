@@ -2,12 +2,12 @@
 <extension type="plugin" group="system" method="upgrade">
 	<name>PLG_SYSTEM_JQUERYEASY</name>
 	<author>Olivier Buisard</author>
-	<creationDate>09/18/2021</creationDate>
+	<creationDate>12/18/2026</creationDate>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
 	<authorEmail>olivier.buisard@simplifyyourweb.com</authorEmail>
 	<authorUrl>https://simplifyyourweb.com</authorUrl>
-	<version>5.4.0</version>
+	<version>5.4.1</version>
 	<description>PLG_SYSTEM_JQUERYEASY_XML_DESCRIPTION</description>
 	<namespace path="src">SYW\Plugin\System\JQueryEasy</namespace>
 	

@@ -2,14 +2,14 @@
 <extension type="package" method="upgrade">
 	<name>PKG_JQUERYEASY</name>
 	<author>Olivier Buisard</author>
-	<creationDate>09/18/2021</creationDate>
+	<creationDate>12/18/2026</creationDate>
 	<packagename>jqueryeasy</packagename>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
 	<url>https://simplifyyourweb.com/</url>
 	<packager>Olivier Buisard</packager>
  	<packagerurl>https://simplifyyourweb.com/</packagerurl>
-	<version>5.4.0</version>
+	<version>5.4.1</version>
 	<changelogurl>https://updates.simplifyyourweb.com/free/jqueryeasy/changelog.xml</changelogurl>
 	<description>PKG_JQUERYEASY_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>
