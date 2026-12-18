@@ -448,7 +448,7 @@ final class ArticleDetails extends CMSPlugin
             
             if ($row->checked_out > 0 && $row->checked_out != Factory::getUser()->get('id')) {
                 $checkoutUser = Factory::getUser($row->checked_out);
-                $edit_addition = '<span class="article_checked_out hasTooltip" title="'.Text::sprintf('COM_CONTENT_CHECKED_OUT_BY', $checkoutUser->name).'"><i class="SYWicon-lock"></i></span>';
+                $edit_addition = '<span class="article_checked_out hasTooltip" title="'.htmlspecialchars(Text::sprintf('COM_CONTENT_CHECKED_OUT_BY', $checkoutUser->name), ENT_QUOTES, 'UTF-8').'"><i class="SYWicon-lock"></i></span>';
             } else {
                 $edit_url = 'index.php?option=com_content&task=article.edit&a_id=' . $row->id . '&return=' . base64_encode(Uri::getInstance());
                 //$edit_addition = '&nbsp;<span class="article_edit"><i class="SYWicon-create"></i>&nbsp;<a href="'.$edit_url.'">'.Text::_('JGLOBAL_EDIT').'</a></span>';

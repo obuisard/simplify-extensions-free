@@ -10,6 +10,7 @@ namespace SYW\Plugin\Content\ArticleDetails\Cache;
 defined('_JEXEC') or die;
 
 use SYW\Library\HeaderFilesCache;
+use SYW\Plugin\Content\ArticleDetails\Helper\AssetLocator;
 
 class CSSFileCache extends HeaderFilesCache
 {
@@ -167,9 +168,9 @@ class CSSFileCache extends HeaderFilesCache
 		// set the header
 		//$this->sendHttpHeaders('css');
 
-		include JPATH_ROOT . '/media/plg_content_articledetails/styles/style.css.php';
+		echo AssetLocator::render('css', 'base', $this->params);
 		if ($calendar) {
-			include JPATH_ROOT . '/media/plg_content_articledetails/styles/calendars/' . $calendar . '/style.css.php';
+			echo AssetLocator::render('css', 'calendars/' . $calendar, $this->params);
 		}
 
 		// social networks

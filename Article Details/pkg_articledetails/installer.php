@@ -22,11 +22,16 @@ use Joomla\Filesystem\Folder;
  */
 class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 {
+	/**
+	 * A list of folders to be deleted only if they are empty (deepest first)
+	 */
+	protected $deleteFoldersIfEmpty = array();
+
 
 	/*
 	 * Minimum extensions library version required
 	 */
-	protected $minimumLibrary = '2.7.1';
+	protected $minimumLibrary = '2.8.0';
 
 	/**
 	 * Available languages
@@ -47,7 +52,7 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	 * Link to the translation page
 	 */
 	protected $translationLink = 'https://simplifyyourweb.com/translators';
-	
+
 	/**
 	 * Extension script constructor
 	 */
@@ -71,7 +76,7 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 		if ($action === 'uninstall') {
 			return true;
 		}
-		
+
 		// checks minimum PHP and Joomla versions and that an upgrade is performed
 		if (!parent::preflight($action, $installer)) {
 		    return false;
@@ -149,33 +154,74 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 					$this->deleteFiles = array_merge($this->deleteFiles, $filenames);
 				}
 			}
-			
+
 			// +++ Migration Joomla 3 to Joomla 4
-			
+
 			// remove obsolete files
-			
+
 			$this->deleteFiles[] = '/plugins/content/articledetails/headerfilesmaster.php';
-			
+
 			$this->deleteFolders[] = '/plugins/content/articledetails/fields';
 			$this->deleteFolders[] = '/plugins/content/articledetails/helpers';
 			$this->deleteFolders[] = '/plugins/content/articledetails/images';
 			$this->deleteFolders[] = '/plugins/content/articledetails/styles';
-			
+
 			$this->deleteFolders[] = '/cache/plg_content_articledetails';
-			
+
+			// the core style PHP files moved from /media to the extension's layouts folder
+			// remove only the core ones, one by one: add-ons still install and run from /media (backward compatibility)
+			// a folder is removed afterwards only if it is left empty
+
+			$base = '/media/plg_content_articledetails';
+
+			$coreFiles = array(
+				'styles/index.html',
+				'styles/style.css.php',
+				'styles/print.css.php',
+				'styles/calendars/index.html',
+				'styles/calendars/flip/index.html',
+				'styles/calendars/pill/index.html',
+				'styles/calendars/original/index.html',
+				'styles/calendars/original/style.css.php',
+				'styles/calendars/original/print.css.php',
+			);
+
+			foreach ($coreFiles as $file) {
+				$this->deleteFiles[] = $base . '/' . $file;
+			}
+
+			// deepest folders first
+			foreach (array('styles/calendars/flip', 'styles/calendars/original', 'styles/calendars/pill', 'styles/calendars', 'styles') as $folder) {
+				$this->deleteFoldersIfEmpty[] = $base . '/' . $folder;
+			}
+
 			// +++ End Migration
 		}
 
 		$this->removeFiles();
+		$this->removeEmptyFolders();
 
 		return true;
+	}
+
+	/**
+	 * Remove the folders in the given array only if they are empty (a folder still holding add-on files is kept)
+	 */
+	private function removeEmptyFolders()
+	{
+		foreach ($this->deleteFoldersIfEmpty as $folder) {
+			$path = JPATH_ROOT . $folder;
+			if (is_dir($path) && count(array_diff(scandir($path), array('.', '..'))) === 0) {
+				Folder::delete($path);
+			}
+		}
 	}
 
 	private function isFolderReady($extra_path)
 	{
 	    $path = JPATH_SITE;
 	    $folders = explode('/', trim($extra_path, '/'));
-	    
+
 	    foreach ($folders as $folder) {
 	        $path .= '/' . $folder;
 	        if (!is_dir($path)) {
@@ -185,10 +231,10 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	            }
 	        }
 	    }
-	    
+
 	    return true;
 	}
-	
+
 	private function moveFile($file, $source, $destination, $minified_version = '')
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -196,10 +242,10 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_ARTICLEDETAILS_ERROR_CANNOTMOVEFILE', $file), 'warning');
 	        }
 	    }
-	    
+
 	    if ($minified_version) {
 	        $file_name = File::stripExt($file);
-	        
+
 	        if (class_exists('\Joomla\Filesystem\File') && method_exists('\Joomla\Filesystem\File', 'getExt')) {
 	            // Joomla 5 and 6
 	            $file_extension = \Joomla\Filesystem\File::getExt($file);
@@ -207,9 +253,9 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	            // Joomla 4 fallback
 	            $file_extension = \Joomla\CMS\Filesystem\File::getExt($file);
 	        }
-	        
+
 	        $file = $file_name . $minified_version . '.' . $file_extension;
-	        
+
 	        if (is_file(JPATH_SITE . $source . '/' . $file)) {
 	            if (!$this->isFolderReady($destination) || !File::move(JPATH_SITE . $source . '/' . $file, JPATH_SITE . $destination . '/' . $file)) {
 	                Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_ARTICLEDETAILS_ERROR_CANNOTMOVEFILE', $file), 'warning');
@@ -217,7 +263,7 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	        }
 	    }
 	}
-	
+
 	private function copyFile($file, $source, $destination)
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -226,13 +272,13 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	        }
 	    }
 	}
-	
+
 	private function enableExtension($type, $element, $folder = '', $enable = true)
 	{
 	    $db = Factory::getDBO();
-	    
+
 	    $query = $db->getQuery(true);
-	    
+
 	    $query->update($db->quoteName('#__extensions'));
 	    if ($enable) {
 	        $query->set($db->quoteName('enabled').' = 1');
@@ -244,16 +290,16 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	    if ($folder) {
 	        $query->where($db->quoteName('folder').' = '.$db->quote($folder));
 	    }
-	    
+
 	    $db->setQuery($query);
-	    
+
 	    try {
 	        $db->execute();
 	    } catch (ExecutionFailureException $e) {
 	        Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 	        return false;
 	    }
-	    
+
 	    return true;
 	}
 
@@ -347,58 +393,58 @@ class Pkg_ArticleDetailsInstallerScript extends InstallerScript
 	private function installOrUpdatePackage($installer, $package_name, $installation_type = 'install')
 	{
 	    // Get the path to the package
-	    
+
 	    $sourcePath = $installer->getParent()->getPath('source');
 	    $sourcePackage = $sourcePath . '/packages/'.$package_name.'.zip';
-	    
+
 	    // Extract and install the package
-	    
+
 	    $package = InstallerHelper::unpack($sourcePackage);
 	    if ($package === false || (is_array($package) && $package['type'] === false)) {
 	        return false;
 	    }
-	    
+
 	    $tmpInstaller = new Installer();
-	    
+
 	    // Joomla 6+ requires the database to be set explicitly
 	    if (method_exists($tmpInstaller, 'setDatabase')) {
 	        $tmpInstaller->setDatabase(Factory::getDbo());
 	    }
-	    
+
 	    if ($installation_type === 'install') {
 	        return $tmpInstaller->install($package['dir']);
 	    } else {
 	        return $tmpInstaller->update($package['dir']);
 	    }
 	}
-	
+
 	/**
 	 * Install the library and its plugin if missing or outdated
 	 */
 	private function installOrUpdateLibrary($installer)
-	{	    
+	{
 	    if (!is_dir(JPATH_ROOT . '/libraries/syw') || !is_dir(JPATH_ROOT . '/plugins/system/syw')) {
-	        
+
 	        if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary')) {
 	            Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_INSTALLFAILED').'<br /><a href="'.$this->libraryDownloadLink.'" target="_blank">'.Text::_('SYWLIBRARY_DOWNLOAD').'</a>', 'error');
 	            return false;
 	        }
-	        
+
 	        Factory::getApplication()->enqueueMessage(Text::sprintf('SYWLIBRARY_INSTALLED', $this->minimumLibrary), 'message');
 	    } else {
-	        
+
 	        $library_version = strval(simplexml_load_file(JPATH_ADMINISTRATOR . '/manifests/libraries/syw.xml')->version);
 	        if (!version_compare($library_version, $this->minimumLibrary, 'ge')) {
-	            
+
 	            if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary', 'update')) {
 	                Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_UPDATEFAILED').'<br />'.Text::_('SYWLIBRARY_UPDATE'), 'error');
 	                return false;
 	            }
-	            
+
 	            Factory::getApplication()->enqueueMessage(Text::sprintf('SYWLIBRARY_UPDATED', $this->minimumLibrary), 'message');
 	        }
 	    }
-	    
+
 	    return true;
 	}
 

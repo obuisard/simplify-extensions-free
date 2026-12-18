@@ -11,7 +11,7 @@ defined( '_JEXEC' ) or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Filesystem\Folder;
+use SYW\Plugin\Content\ArticleDetails\Helper\AssetLocator;
 use SYW\Library\Field\DynamicsingleselectField;
 
 class CalendarselectField extends DynamicsingleselectField
@@ -26,10 +26,20 @@ class CalendarselectField extends DynamicsingleselectField
 		$lang = Factory::getLanguage();
 		$lang->load('plg_content_articledetails');
 
-		$path = '/media/plg_content_articledetails/styles/calendars';
 		$imagepath = '/media/plg_content_articledetails/images/calendars';
 
-		$optionsArray = Folder::folders(JPATH_SITE.$path);
+		$available = AssetLocator::getNames('css', 'calendars');
+
+		// calendars shown in the list: the ones available, and the ones known by their image (the others are for the Pro version)
+		$optionsArray = $available;
+		foreach (glob(JPATH_ROOT . $imagepath . '/*.png') ?: array() as $image) {
+			$image_name = basename($image, '.png');
+			if (substr($image_name, -6) !== '_hover') {
+				$optionsArray[] = $image_name;
+			}
+		}
+		$optionsArray = array_unique($optionsArray);
+		sort($optionsArray);
 
 		foreach ($optionsArray as $option) {
 
@@ -52,7 +62,7 @@ class CalendarselectField extends DynamicsingleselectField
 				$image_hover = Uri::root(true) . $imagepath . '/' . $option . '_hover.png';
 			}
 
-			if (is_file(JPATH_ROOT.$path.'/'.$option.'/style.css.php')) {
+			if (in_array($option, $available)) {
 				$options[] = array($option, $translated_option, $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover);
 			} else {
 				$options_disabled[] = array($option, $translated_option . ' (Pro)', $description, Uri::root(true) . $imagepath . '/' . $option . '.png', $image_hover, 'disabled');
