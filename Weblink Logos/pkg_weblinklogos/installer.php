@@ -23,15 +23,20 @@ use Joomla\Filesystem\Folder;
  */
 class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 {
+	/**
+	 * A list of folders to be deleted only if they are empty (deepest first)
+	 */
+	protected $deleteFoldersIfEmpty = array();
+
 	/*
 	 * Minimum extensions library version required
 	 */
-	protected $minimumLibrary = '2.7.1';
+	protected $minimumLibrary = '2.8.0';
 
 	/**
 	 * Available languages
 	 */
-	protected $availableLanguages = array('de-DE', 'en-GB', 'fa-IR', 'fr-FR', 'nl-NL', 'pl-PL', 'pt-BR', 'sl-SI', 'ru-RU', 'tr-TR');
+	protected $availableLanguages = array('de-DE', 'es-ES', 'en-GB', 'fa-IR', 'fr-FR', 'nl-NL', 'pl-PL', 'pt-BR', 'sl-SI', 'ru-RU', 'tr-TR');
 
 	/**
 	 * Extensions library link for download
@@ -67,7 +72,7 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	    $this->minimumJoomla = '4.0.0';
 	    //$this->minimumPhp = JOOMLA_MINIMUM_PHP; // not needed
 	}
-	
+
 	/**
 	 * Called before any type of action
 	 *
@@ -81,7 +86,7 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	    if ($action === 'uninstall') {
 	        return true;
 	    }
-	    
+
 	    // checks minimum PHP and Joomla versions and that an upgrade is performed
 	    if (!parent::preflight($action, $installer)) {
 	        return false;
@@ -153,19 +158,19 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
      		// link to Quickstart
 
      	    echo '<p><a class="btn btn-dark text-light" href="' . $this->quickstartLink . '" target="_blank"><i class="fa fa-stopwatch"></i> ' . Text::_('PKG_WEBLINKLOGOS_BUTTON_QUICKSTART') . '</a></p>';
-     		
+
      		// move default place-holder to /images
-     		
+
      		$imagefiles = array();
      		$imagefiles[] = 'placeholder_camera.png';
-     		
+
      		$media_params = ComponentHelper::getParams('com_media');
      		$images_path = $media_params->get('image_path', 'images');
-     		
+
      		foreach ($imagefiles as $imagefile) {
      		    $src = JPATH_ROOT.'/media/mod_weblinklogos/images/'.$imagefile;
      		    $dest = JPATH_ROOT.'/'.$images_path.'/'.$imagefile;
-     		    
+
      		    if (!File::copy($src, $dest)) {
      		        Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_WEBLINKLOGOS_WARNING_COULDNOTCOPYFILE', $imagefile), 'warning');
      		    }
@@ -206,42 +211,76 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 					$this->deleteFiles = array_merge($this->deleteFiles, $filenames);
 				}
 			}
-			
+
 			// +++ Migration Joomla 3 to Joomla 4
-			
+
 			// move user files (substitutes)
-			
+
 			$this->moveFile('common_user_styles.css', '/modules/mod_weblinklogo/styles', '/media/mod_weblinklogo/css', '-min');
 			$this->moveFile('substitute_styles.css', '/modules/mod_weblinklogo/styles', '/media/mod_weblinklogo/css', '-min');
-			
+
 			// remove obsolete files
-			
+
 			$this->deleteFiles[] = '/modules/mod_weblinklogo/headerfilesmaster.php';
 			$this->deleteFiles[] = '/modules/mod_weblinklogo/helper.php';
-			
+
 			$this->deleteFolders[] = '/modules/mod_weblinklogo/fields';
 			$this->deleteFolders[] = '/modules/mod_weblinklogo/images';
 			$this->deleteFolders[] = '/modules/mod_weblinklogo/styles';
 
 			$this->deleteFolders[] = '/cache/mod_weblinklogos';
-			
+
 			// +++ End Migration
-			
+
 			// remove obsolete files
-			
+
 			$this->deleteFiles[] = '/media/mod_weblinklogos/css/common_styles-min.css';
+
+			// the core style PHP files moved from /media to the extension's layouts folder
+			// remove only the core ones, one by one: add-ons still install and run from /media (backward compatibility)
+			// a folder is removed afterwards only if it is left empty
+
+			$base = '/media/mod_weblinklogos';
+
+			$coreFiles = array(
+				'styles/index.html',
+				'styles/style.css.php',
+			);
+
+			foreach ($coreFiles as $file) {
+				$this->deleteFiles[] = $base . '/' . $file;
+			}
+
+			// deepest folders first
+			foreach (array('styles') as $folder) {
+				$this->deleteFoldersIfEmpty[] = $base . '/' . $folder;
+			}
  		}
 
  		$this->removeFiles();
+ 		$this->removeEmptyFolders();
 
 		return true;
+	}
+
+	/**
+	 * Remove the folders in the given array only if they are empty (a folder still holding add-on files is kept)
+	 */
+	private function removeEmptyFolders()
+	{
+		foreach ($this->deleteFoldersIfEmpty as $folder) {
+			$path = JPATH_ROOT . $folder;
+			if (is_dir($path) && count(array_diff(scandir($path), array('.', '..'))) === 0) {
+				Folder::delete($path);
+			}
+		}
 	}
 
 	private function isFolderReady($extra_path)
 	{
 	    $path = JPATH_SITE;
 	    $folders = explode('/', trim($extra_path, '/'));
-	    
+
 	    foreach ($folders as $folder) {
 	        $path .= '/' . $folder;
 	        if (!is_dir($path)) {
@@ -251,10 +290,10 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	            }
 	        }
 	    }
-	    
+
 	    return true;
 	}
-	
+
 	private function moveFile($file, $source, $destination, $minified_version = '')
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -262,10 +301,10 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_WEBLINKLOGOS_ERROR_CANNOTMOVEFILE', $file), 'warning');
 	        }
 	    }
-	    
+
 	    if ($minified_version) {
 	        $file_name = File::stripExt($file);
-	        
+
 	        if (class_exists('\Joomla\Filesystem\File') && method_exists('\Joomla\Filesystem\File', 'getExt')) {
 	            // Joomla 5 and 6
 	            $file_extension = \Joomla\Filesystem\File::getExt($file);
@@ -273,9 +312,9 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	            // Joomla 4 fallback
 	            $file_extension = \Joomla\CMS\Filesystem\File::getExt($file);
 	        }
-	        
+
 	        $file = $file_name . $minified_version . '.' . $file_extension;
-	        
+
 	        if (is_file(JPATH_SITE . $source . '/' . $file)) {
 	            if (!$this->isFolderReady($destination) || !File::move(JPATH_SITE . $source . '/' . $file, JPATH_SITE . $destination . '/' . $file)) {
 	                Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_WEBLINKLOGOS_ERROR_CANNOTMOVEFILE', $file), 'warning');
@@ -283,7 +322,7 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	        }
 	    }
 	}
-	
+
 	private function copyFile($file, $source, $destination)
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -292,13 +331,13 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	        }
 	    }
 	}
-	
+
 	private function enableExtension($type, $element, $folder = '', $enable = true)
 	{
 	    $db = Factory::getDBO();
-	    
+
 	    $query = $db->getQuery(true);
-	    
+
 	    $query->update($db->quoteName('#__extensions'));
 	    if ($enable) {
 	        $query->set($db->quoteName('enabled').' = 1');
@@ -310,16 +349,16 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	    if ($folder) {
 	        $query->where($db->quoteName('folder').' = '.$db->quote($folder));
 	    }
-	    
+
 	    $db->setQuery($query);
-	    
+
 	    try {
 	        $db->execute();
 	    } catch (ExecutionFailureException $e) {
 	        Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 	        return false;
 	    }
-	    
+
 	    return true;
 	}
 
@@ -437,24 +476,24 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	private function installOrUpdatePackage($installer, $package_name, $installation_type = 'install')
 	{
 	    // Get the path to the package
-	    
+
 	    $sourcePath = $installer->getParent()->getPath('source');
 	    $sourcePackage = $sourcePath . '/packages/'.$package_name.'.zip';
-	    
+
 	    // Extract and install the package
-	    
+
 	    $package = InstallerHelper::unpack($sourcePackage);
 	    if ($package === false || (is_array($package) && $package['type'] === false)) {
 	        return false;
 	    }
-	    
+
 	    $tmpInstaller = new Installer();
-	    
+
 	    // Joomla 6+ requires the database to be set explicitly
 	    if (method_exists($tmpInstaller, 'setDatabase')) {
 	        $tmpInstaller->setDatabase(Factory::getDbo());
 	    }
-	    
+
 	    if ($installation_type === 'install') {
 	        return $tmpInstaller->install($package['dir']);
 	    } else {
@@ -468,7 +507,7 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 	private function installOrUpdateLibrary($installer)
 	{
 		if (!is_dir(JPATH_ROOT . '/libraries/syw') || !is_dir(JPATH_ROOT . '/plugins/system/syw')) {
-		    
+
 		    if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary')) {
 		        Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_INSTALLFAILED').'<br /><a href="'.$this->libraryDownloadLink.'" target="_blank">'.Text::_('SYWLIBRARY_DOWNLOAD').'</a>', 'error');
 		        return false;
@@ -479,7 +518,7 @@ class Pkg_WeblinkLogosInstallerScript extends InstallerScript
 
 			$library_version = strval(simplexml_load_file(JPATH_ADMINISTRATOR . '/manifests/libraries/syw.xml')->version);
 			if (!version_compare($library_version, $this->minimumLibrary, 'ge')) {
-			    
+
 			    if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary', 'update')) {
 			        Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_UPDATEFAILED').'<br />'.Text::_('SYWLIBRARY_UPDATE'), 'error');
 			        return false;

@@ -1,0 +1,9 @@
+Weblink Logos 4.9.0
+===================
+# [MEDIUM] Fixed javascript: weblink urls and urls containing quotes breaking out of links and popup scripts
+# [LOW] Fixed the id of the page not being cast when finding related weblinks by tag
+# [LOW] Fixed ids of manual ordering not being cast in queries
+~ Escaped plain text fields in template/layout files
+~ Moved php files from media to layouts folder (add-ons installing php files in media are still supported)
++ Added Spanish language files
+Packaged with the Extensions Library v2.8.0

@@ -80,7 +80,7 @@ class Helper
 
 			$temp = $jinput->getString('id');
 			$temp = explode(':', $temp);
-			$item_on_page_id = $temp[0];
+			$item_on_page_id = (int) $temp[0];
 
 			if ($item_on_page_id) {
 				$helper_tags = new TagsHelper();
@@ -400,7 +400,7 @@ class Helper
 				if (!empty($weblinks_to_include)) {
 					$manual_ordering = 'CASE a.id';
 					foreach ($weblinks_to_include as $key => $id) {
-					    $manual_ordering .= ' WHEN ' . $id . ' THEN ' . $key;
+					    $manual_ordering .= ' WHEN ' . (int) $id . ' THEN ' . $key;
 					}
 					$ordering[] = $manual_ordering . ' ELSE 999 END, a.id'; // 'FIELD(a.id, ' . $weblinks_to_include . ')' is MySQL specific
 				}
@@ -550,6 +550,13 @@ class Helper
 			} else {
 				$item->link = $item->url;
 			}
+
+			// never output a script url, and make the link safe for html attributes and inline js
+			if (preg_match('/^(javascript|data|vbscript):/i', preg_replace('/[\x00-\x20]+/', '', html_entity_decode((string) $item->link, ENT_QUOTES, 'UTF-8')))) {
+				$item->link = '#';
+			}
+			$item->link_attr = htmlspecialchars((string) $item->link, ENT_QUOTES, 'UTF-8');
+			$item->link_js = htmlspecialchars(json_encode((string) $item->link, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
 
 			// target
 
