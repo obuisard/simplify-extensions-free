@@ -11,6 +11,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use SYW\Library\HeaderFilesCache;
 use SYW\Library\Utilities as SYWUtilities;
+use SYW\Module\LatestNewsEnhanced\Site\Helper\AssetLocator;
 use SYW\Module\LatestNewsEnhanced\Site\Helper\Helper;
 
 class JSAnimationFileCache extends HeaderFilesCache
@@ -212,7 +213,7 @@ class JSAnimationFileCache extends HeaderFilesCache
  		}
 
 		if (!empty($animation)) {
-			include JPATH_ROOT . '/media/mod_latestnewsenhanced/scripts/animations/'.$animation.'/'.$animation.'.js.php';
+			echo AssetLocator::render('js', 'animations/'.$animation, $this->params);
 		}
 
 		return $this->compress(ob_get_clean(), false);

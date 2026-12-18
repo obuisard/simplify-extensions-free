@@ -25,7 +25,7 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
     /*
      * Minimum extensions library version required
      */
-    protected $minimumLibrary = '2.7.1';
+    protected $minimumLibrary = '2.8.0';
 
     /**
      * Available languages
@@ -199,9 +199,24 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
             // remove files
 
             $this->deleteFiles[] = '/media/mod_latestnewsenhanced/css/common_styles-min.css';
-            
+
+            // the style and script PHP files moved from /media to /modules/mod_latestnewsenhanced/layouts (css and js folders)
+            // remove only the ones that shipped: add-ons still install and run from /media (backward compatibility)
+
+            $this->deleteFiles[] = '/media/mod_latestnewsenhanced/styles/style.css.php';
+            $this->deleteFiles[] = '/media/mod_latestnewsenhanced/styles/animations/justpagination/style.css.php';
+            $this->deleteFiles[] = '/media/mod_latestnewsenhanced/styles/calendars/original/style.css.php';
+            foreach (array('denim', 'earth', 'marine', 'pastels', 'portfolio') as $name) {
+                $this->deleteFiles[] = '/media/mod_latestnewsenhanced/styles/colors/' . $name . '/style.css.php';
+            }
+            foreach (array('original', 'originalmodern') as $name) {
+                $this->deleteFiles[] = '/media/mod_latestnewsenhanced/styles/themes/' . $name . '/style.css.php';
+            }
+            $this->deleteFiles[] = '/media/mod_latestnewsenhanced/scripts/animations/justpagination/justpagination.js.php';
+
+
             // Remove K2 files
-            
+
             $this->deleteFiles[] = '/modules/mod_latestnewsenhanced/src/Helper/K2Helper.php';
             $this->deleteFiles[] = '/modules/mod_latestnewsenhanced/tmpl/accordionk2.php';
             $this->deleteFiles[] = '/modules/mod_latestnewsenhanced/tmpl/k2.php';
@@ -263,7 +278,7 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
                     }
                 }
             }
-            
+
             // New in/ex UX
             if (!isset($instance_params['ex_articles'])) {
                 $instance_params['ex_articles'] = [];
@@ -277,10 +292,10 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
                         $instance_params['ex_articles'] = json_encode($values);
                     }
                 }
-                
+
                 $changes_made = true;
             }
-            
+
             if (!isset($instance_params['in_articles'])) {
                 $instance_params['in_articles'] = [];
                 if (isset($instance_params['in']) && $instance_params['in'] !== '') {
@@ -293,8 +308,8 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
                         $instance_params['in_articles'] = json_encode($values);
                     }
                 }
-                
-                $changes_made = true;                
+
+                $changes_made = true;
             }
 
             if ($changes_made) {
@@ -346,7 +361,7 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
 
         if ($minified_version) {
             $file_name = File::stripExt($file);
-            
+
             if (class_exists('\Joomla\Filesystem\File') && method_exists('\Joomla\Filesystem\File', 'getExt')) {
                 // Joomla 5 and 6
                 $file_extension = \Joomla\Filesystem\File::getExt($file);
@@ -354,7 +369,7 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
                 // Joomla 4 fallback
                 $file_extension = \Joomla\CMS\Filesystem\File::getExt($file);
             }
-            
+
             $file = $file_name . $minified_version . '.' . $file_extension;
 
             if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -529,7 +544,7 @@ class Pkg_LatestNewsEnhancedInstallerScript extends InstallerScript
         }
 
         $tmpInstaller = new Installer();
-        
+
         // Joomla 6+ requires the database to be set explicitly
         if (method_exists($tmpInstaller, 'setDatabase')) {
             $tmpInstaller->setDatabase(Factory::getDbo());

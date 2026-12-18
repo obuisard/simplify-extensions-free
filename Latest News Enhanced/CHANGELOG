@@ -1,0 +1,7 @@
+Latest News Enhanced 7.5.0
+==========================
+# [LOW] Fixed the article id not being cast to an integer in the related articles queries
+~Adjusted date range queries to use today's start and end in the site's timezone
+~Escaped plain text fields in template/layout files
+~Moved php files from media to helpers folder
+Packaged with the Extensions Library v2.8.0
