@@ -1,0 +1,10 @@
+Trombinoscope Contacts 4.18.0
+=============================
+# [MEDIUM] Fixed contact webpage, email and link values being output without escaping (scripting URLs are now neutralised)
+# [LOW] Fixed the article and contact ids not being cast to integers when finding related contacts
++Added Ajax search in module
+~Escaped plain text fields in template/layout files
+~Moved module to new plugin architecture
+~Moved php files from media to layouts folder (add-ons and user themes installing php files in media are still supported)
+~Refactored module template using layout
+Packaged with the Extensions Library v2.8.0

@@ -59,7 +59,7 @@ class TrombinoscopeHelper
 
         $moduleId = $input->getInt('module_id', 0);
         $searchTerm = trim($input->getString('q', ''));
-        $limit = $input->getInt('limit', 50);
+        $limit = max(1, min($input->getInt('limit', 50), 100)); // comes from the request: it must be bounded
 
         if ($searchTerm === '') {
             return array('html' => '');
@@ -132,12 +132,23 @@ class TrombinoscopeHelper
         $db = Factory::getDbo();
         $query = $db->getQuery(true);
 
+        $now = Factory::getDate()->toSql();
+        $levels = Factory::getApplication()->getIdentity()->getAuthorisedViewLevels();
+
+        // only a module that is visible to the user (published, in its publishing dates, allowed access level) can be searched
         $query->select($db->quoteName('params'))
               ->from($db->quoteName('#__modules'))
               ->where($db->quoteName('id') . ' = :moduleId')
-              ->where($db->quoteName('module') . ' = ' . $db->quote('mod_trombinoscope'));
+              ->where($db->quoteName('module') . ' = ' . $db->quote('mod_trombinoscope'))
+              ->where($db->quoteName('client_id') . ' = 0')
+              ->where($db->quoteName('published') . ' = 1')
+              ->where('(' . $db->quoteName('publish_up') . ' IS NULL OR ' . $db->quoteName('publish_up') . ' <= :nowUp)')
+              ->where('(' . $db->quoteName('publish_down') . ' IS NULL OR ' . $db->quoteName('publish_down') . ' >= :nowDown)')
+              ->whereIn($db->quoteName('access'), $levels);
 
         $query->bind(':moduleId', $moduleId, ParameterType::INTEGER);
+        $query->bind(':nowUp', $now);
+        $query->bind(':nowDown', $now);
 
         $db->setQuery($query);
         $paramsString = $db->loadResult();

@@ -342,6 +342,30 @@ abstract class Helper
 		);
 	}
 
+	/**
+	 * Makes a value safe to be used in a href attribute: scripting schemes are neutralised and the value is escaped
+	 */
+	protected static function safeHref($value)
+	{
+		$value = trim((string) $value);
+
+		// browsers ignore whitespace and control characters inside the scheme
+		$normalized = strtolower(preg_replace('/[\x00-\x20]+/', '', html_entity_decode($value, ENT_QUOTES, 'UTF-8')));
+		if (preg_match('/^(javascript|data|vbscript):/', $normalized)) {
+			return '#';
+		}
+
+		return htmlspecialchars($value, ENT_QUOTES, 'UTF-8', false);
+	}
+
+	/**
+	 * Escapes the text shown inside a link (url, email or substitute text)
+	 */
+	protected static function safeLinkText($value)
+	{
+		return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8', false);
+	}
+
 	public static function getContacts($params, $module)
 	{
 		$app = Factory::getApplication();
@@ -429,7 +453,7 @@ abstract class Helper
 				if (($option == 'com_contact' || $option == 'com_trombinoscopeextended') && $view == 'contact') {
 					$temp = $app->getInput()->getString('id');
 					$temp = explode(':', $temp);
-					$item_on_page_id = $temp[0];
+					$item_on_page_id = (int) $temp[0];
 				}
 
 				if ($item_on_page_id) { // the content is a standard contact or a TCP contact page
@@ -528,7 +552,7 @@ abstract class Helper
                     }
 
 					$temp = explode(':', $temp);
-					$item_on_page_id = $temp[0];
+					$item_on_page_id = (int) $temp[0];
 
 					if ($item_on_page_id) {
 						$helper_tags = new TagsHelper();
@@ -2064,9 +2088,9 @@ abstract class Helper
 		if ($iconlinkonly) {
 			if ($value) {
 				$html .= '<li class="iconlink index'.$index.' '.$class.($extraclass ? ' '.$extraclass : '').'">';
-				 $html .= '<a class="fieldvalue'.self::getTooltipClass($fieldtooltip).'" aria-label="'.$label.'" href="'.$value.'"'.($target ? ' target="'.$target.'"' : '').self::getTitleAttribute($label, $fieldtooltip).'>';
+				 $html .= '<a class="fieldvalue'.self::getTooltipClass($fieldtooltip).'" aria-label="'.$label.'" href="'.self::safeHref($value).'"'.($target ? ' target="'.$target.'"' : '').self::getTitleAttribute($label, $fieldtooltip).'>';
 						$html .= '<i class="icon '.$icon_class.'" aria-hidden="true"></i>';
-						$html .= '<span>'.($substitute_value ? $substitute_value : $value).'</span>'; // hidden
+						$html .= '<span>'.self::safeLinkText($substitute_value ? $substitute_value : $value).'</span>'; // hidden
 					$html .= '</a>';
 				$html .= '</li>';
 			}
@@ -2099,8 +2123,8 @@ abstract class Helper
 						if (!empty($generated_link_tag)) {
 							$html .= $generated_link_tag;
 						} else {
-							$html .= '<a class="fieldvalue'.self::getTooltipClass($fieldtooltip).'" aria-label="'.$label.'" href="'.$value.'"'.($target ? ' target="'.$target.'"' : '').self::getTitleAttribute($label, $fieldtooltip).'>';
-								$html .= '<span>'.($substitute_value ? $substitute_value : $value).'</span>';
+							$html .= '<a class="fieldvalue'.self::getTooltipClass($fieldtooltip).'" aria-label="'.$label.'" href="'.self::safeHref($value).'"'.($target ? ' target="'.$target.'"' : '').self::getTitleAttribute($label, $fieldtooltip).'>';
+								$html .= '<span>'.self::safeLinkText($substitute_value ? $substitute_value : $value).'</span>';
 							$html .= '</a>';
 						}
 					} else {
