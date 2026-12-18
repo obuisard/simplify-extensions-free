@@ -9,6 +9,7 @@ namespace SYW\Module\TrulyResponsiveSlides\Site\Cache;
 defined('_JEXEC') or die;
 
 use SYW\Library\HeaderFilesCache;
+use SYW\Module\TrulyResponsiveSlides\Site\Helper\AssetLocator;
 
 class CSSFileCache extends HeaderFilesCache
 {
@@ -151,7 +152,7 @@ class CSSFileCache extends HeaderFilesCache
 		// set the header
 		//$this->sendHttpHeaders('css');
 
-		include JPATH_ROOT . '/media/mod_trulyresponsiveslides/styles/style.css.php';
+		echo AssetLocator::render('base', $this->params);
 
 		if ($transition == 'zoomout') {
 			echo '#slider_' . $suffix . ' .slides { overflow: hidden }';

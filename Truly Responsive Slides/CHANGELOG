@@ -1,0 +1,6 @@
+Truly Responsive Slides 2.9.0
+=============================
+# [LOW] Fixed values of the custom field filter not being quoted in queries
+~Escaped plain text fields in template/layout files
+~Moved php files from media to layouts folder (add-ons installing php files in media are still supported)
+Packaged with the Extensions Library v2.8.0

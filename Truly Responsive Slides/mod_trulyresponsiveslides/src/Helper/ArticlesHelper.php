@@ -207,9 +207,9 @@ class ArticlesHelper
 		        $subQuery->bind(':fieldId', $customfield_filter['id'], ParameterType::INTEGER);
 		        
 		        if ($customfield_filter['inex']) {
-		            $subQuery->where($db->quoteName('cfv.value') . " = '" . implode("' OR " . $db->quoteName('cfv.value') . " = '", $customfield_filter['values']) . "'");
+		            $subQuery->whereIn($db->quoteName('cfv.value'), array_map('strval', $customfield_filter['values']), ParameterType::STRING);
 		        } else {
-		            $subQuery->where($db->quoteName('cfv.value') . " <> '" . implode("' AND " . $db->quoteName('cfv.value') . " <> '", $customfield_filter['values']) . "'");
+		            $subQuery->where($db->quoteName('cfv.value') . ' NOT IN (' . implode(',', array_map(array($db, 'quote'), $customfield_filter['values'])) . ')');
 		        }
 		        
 		        if ($params->get('filter_lang', 1) && Multilanguage::isEnabled()) {

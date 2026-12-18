@@ -22,10 +22,15 @@ use Joomla\Filesystem\Folder;
  */
 class Pkg_TrulyResponsiveSlidesInstallerScript extends InstallerScript
 {
+	/**
+	 * A list of folders to be deleted only if they are empty (deepest first)
+	 */
+	protected $deleteFoldersIfEmpty = array();
+
 	/*
 	 * Minimum extensions library version required
 	 */
-	protected $minimumLibrary = '2.7.1';
+	protected $minimumLibrary = '2.8.0';
 
 	/**
 	 * Available languages
@@ -191,16 +196,50 @@ class Pkg_TrulyResponsiveSlidesInstallerScript extends InstallerScript
 			$this->deleteFolders[] = '/cache/mod_trulyresponsiveslides';
 
 			// +++ End Migration
-			
+
 			// Remove K2 files
-			
+
 			$this->deleteFiles[] = '/modules/mod_trulyresponsiveslides/src/Helper/K2ItemsHelper.php';
 			$this->deleteFiles[] = '/modules/mod_trulyresponsiveslides/tmpl/k2.php';
+
+			// the core style PHP files moved from /media to the extension's layouts folder
+			// remove only the core ones, one by one: add-ons still install and run from /media (backward compatibility)
+			// a folder is removed afterwards only if it is left empty
+
+			$base = '/media/mod_trulyresponsiveslides';
+
+			$coreFiles = array(
+				'styles/index.html',
+				'styles/style.css.php',
+			);
+
+			foreach ($coreFiles as $file) {
+				$this->deleteFiles[] = $base . '/' . $file;
+			}
+
+			// deepest folders first
+			foreach (array('styles') as $folder) {
+				$this->deleteFoldersIfEmpty[] = $base . '/' . $folder;
+			}
 		}
 
 		$this->removeFiles();
+		$this->removeEmptyFolders();
 
 		return true;
+	}
+
+	/**
+	 * Remove the folders in the given array only if they are empty (a folder still holding add-on files is kept)
+	 */
+	private function removeEmptyFolders()
+	{
+		foreach ($this->deleteFoldersIfEmpty as $folder) {
+			$path = JPATH_ROOT . $folder;
+			if (is_dir($path) && count(array_diff(scandir($path), array('.', '..'))) === 0) {
+				Folder::delete($path);
+			}
+		}
 	}
 
 	private function isFolderReady($extra_path)
@@ -231,7 +270,7 @@ class Pkg_TrulyResponsiveSlidesInstallerScript extends InstallerScript
 
 	    if ($minified_version) {
 	        $file_name = File::stripExt($file);
-	        
+
 	        if (class_exists('\Joomla\Filesystem\File') && method_exists('\Joomla\Filesystem\File', 'getExt')) {
 	            // Joomla 5 and 6
 	            $file_extension = \Joomla\Filesystem\File::getExt($file);
@@ -239,7 +278,7 @@ class Pkg_TrulyResponsiveSlidesInstallerScript extends InstallerScript
 	            // Joomla 4 fallback
 	            $file_extension = \Joomla\CMS\Filesystem\File::getExt($file);
 	        }
-	        
+
 	        $file = $file_name . $minified_version . '.' . $file_extension;
 
 	        if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -415,7 +454,7 @@ class Pkg_TrulyResponsiveSlidesInstallerScript extends InstallerScript
 	    }
 
 	    $tmpInstaller = new Installer();
-	    
+
 	    // Joomla 6+ requires the database to be set explicitly
 	    if (method_exists($tmpInstaller, 'setDatabase')) {
 	        $tmpInstaller->setDatabase(Factory::getDbo());
