@@ -440,6 +440,20 @@ class JQueryEasyHelper
     static public function report(&$verbose, $type, $message, $parameter_1 = null, $parameter_2 = null)
     {
         if (!is_null($verbose)) {
+            // the parameters can contain text coming from the page (script paths, declarations, titles): escape them, the messages themselves contain intended html
+            // the only html accepted is the plugin's own link markup (<a href="path" target="_blank">path</a>), with no quote or tag inside the path
+            $escape = function ($parameter) {
+                if (!is_string($parameter)) {
+                    return $parameter;
+                }
+                if (preg_match('#^<a href="(?!\s*(?:javascript|data|vbscript):)[^"<>]*" target="_blank">[^<>]*</a>$#i', $parameter)) {
+                    return $parameter;
+                }
+                return htmlspecialchars($parameter, ENT_QUOTES, 'UTF-8');
+            };
+            $parameter_1 = $escape($parameter_1);
+            $parameter_2 = $escape($parameter_2);
+
             if (isset($parameter_1) && isset($parameter_2)) {
                 $verbose[] = array($type, Text::sprintf($message, $parameter_1, $parameter_2));
             } else if (isset($parameter_1) || isset($parameter_2)) {

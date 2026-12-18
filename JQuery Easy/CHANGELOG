@@ -1,0 +1,3 @@
+jQuery Easy 5.4.1
+=================
+# [LOW] Fixed unescaped page content (script paths and declarations) in the report
