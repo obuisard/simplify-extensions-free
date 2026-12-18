@@ -78,7 +78,7 @@ class Helper
 				break;
 			case 2: case 3:	// open in a popup window
 				$attribs = 'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width='.$popup_width.',height='.$popup_height;
-				return '<a class="'.$css_classes.'" href="'.$url.'" onclick="window.open(this.href, \'targetWindow\', \''.$attribs.'\'); return false;">';
+				return '<a class="'.$css_classes.'" href="'.htmlspecialchars($url).'" onclick="window.open(this.href, \'targetWindow\', \''.$attribs.'\'); return false;">';
 				break;
 			default: // open in parent window
 				return '<a class="'.$css_classes.'" href="'.htmlspecialchars($url).'">';
@@ -363,7 +363,7 @@ class Helper
 
 						$info_block .= '<span class="detail_data">';
 
-						$author = $item->created_by_alias ? $item->created_by_alias : $item->author;
+						$author = htmlspecialchars((string) ($item->created_by_alias ? $item->created_by_alias : $item->author), ENT_QUOTES, 'UTF-8');
 
 						if ($value['info'] == 'author') {
 							if (isset($item->contact_link) && !empty($item->contact_link) && $item_params->get('link_author') && !$app->getInput()->getBool('print')) { // 'contact_link' comes from contact plugin
@@ -431,7 +431,7 @@ class Helper
 											$searchUriAddition = '&Itemid='.$items[0]->id;
 										}
 
-										$info_block .= '<a class="detail_data" href="'.Route::_(Uri::base().'index.php?option=com_search&searchword='.$keyword.'&searchphrase=all'.$searchUriAddition).'">'.$keyword.'</a>';
+										$info_block .= '<a class="detail_data" href="'.Route::_(Uri::base().'index.php?option=com_search&searchword='.rawurlencode($keyword).'&searchphrase=all'.$searchUriAddition).'">'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'</a>';
 
 									} else if ($value['info'] == 'keywordsfinder' && !$app->getInput()->getBool('print')) {
 
@@ -443,9 +443,9 @@ class Helper
 											$searchUriAddition = '&Itemid='.$items[0]->id;
 										}
 
-										$info_block .= '<a class="detail_data" href="'.Route::_(Uri::base().'index.php?option=com_finder&q='.$keyword.$searchUriAddition).'">'.$keyword.'</a>';
+										$info_block .= '<a class="detail_data" href="'.Route::_(Uri::base().'index.php?option=com_finder&q='.rawurlencode($keyword).$searchUriAddition).'">'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'</a>';
 									} else {
-										$info_block .= '<span class="detail_data">'.$keyword.'</span>';
+										$info_block .= '<span class="detail_data">'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'</span>';
 									}
 
 									$info_block .= self::getPostData($params->get('prepend_keywords', ''), Text::_('PLG_CONTENT_ARTICLEDETAILS_PREPEND_KEYWORD'), $params->get('show_icon_keywords', 0), 'tag', $params->get('icon_keywords', ''));
@@ -490,7 +490,7 @@ class Helper
 											$searchUriAddition = '&Itemid='.$items[0]->id;
 										}
 
-										$keyword = '<a href="'.Route::_(Uri::base().'index.php?option=com_search&searchword='.$keyword.'&searchphrase=all'.$searchUriAddition).'">'.$keyword.'</a>';
+										$keyword = '<a href="'.Route::_(Uri::base().'index.php?option=com_search&searchword='.rawurlencode($keyword).'&searchphrase=all'.$searchUriAddition).'">'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'</a>';
 
 									} else if ($value['info'] == 'keywordsfinder' && !$app->getInput()->getBool('print')) {
 
@@ -502,10 +502,10 @@ class Helper
 											$searchUriAddition = '&Itemid='.$items[0]->id;
 										}
 
-										$keyword = '<a href="'.Route::_(Uri::base().'index.php?option=com_finder&q='.$keyword.$searchUriAddition).'">'.$keyword.'</a>';
+										$keyword = '<a href="'.Route::_(Uri::base().'index.php?option=com_finder&q='.rawurlencode($keyword).$searchUriAddition).'">'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'</a>';
 									}
 
-									$info_block .= $keyword;
+									$info_block .= (strpos($keyword, '<a href="') === 0) ? $keyword : htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8');
 								}
 
 								if ($i < count($keywords) - 1) {
@@ -547,9 +547,9 @@ class Helper
 						if ($item_params->get('link_parent_category') && !$app->getInput()->getBool('print')) {
 							if ($view == 'article') {
 								if (!empty($item->parent_slug)) {
-									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_slug)).'">'.$item->parent_title.'</a>';
+									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_slug)).'">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 								} else {
-									$info_block .= '<span class="detail_data">'.$item->parent_title.'</span>';
+									$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 								}
 							} else {
 
@@ -558,13 +558,13 @@ class Helper
 								$cat_link = Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id));
 								$current_link = Uri::current();
 								if (substr( $current_link, strlen( $current_link ) - strlen( $cat_link ) ) != $cat_link) { // the current links does not end with the parent category link
-									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id)).'">'.$item->parent_title.'</a>';
+									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id)).'">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 								} else {
-									$info_block .= '<span class="detail_data">'.$item->parent_title.'</span>';
+									$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 								}
 							}
 						} else {
-							$info_block .= '<span class="detail_data">'.$item->parent_title.'</span>';
+							$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 						}
 
 						$info_block .= self::getPostData($value['prepend'], Text::_('PLG_CONTENT_ARTICLEDETAILS_PREPEND_PARENTCATEGORY'), $value['show_icon'], $icon_default, $value['icon']);
@@ -596,9 +596,9 @@ class Helper
 						if ($item_params->get('link_category') && !$app->getInput()->getBool('print')) {
 							if ($view == 'article') {
 								if (!empty($item->catslug)) {
-									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catslug)).'">'.$item->category_title.'</a>';
+									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catslug)).'">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 								} else {
-									$info_block .= '<span class="detail_data">'.$item->category_title.'</span>';
+									$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 								}
 							} else {
 
@@ -607,13 +607,13 @@ class Helper
 								$cat_link = Route::_(ContentRouteHelper::getCategoryRoute($item->catid));
 								$current_link = Uri::current();
 								if (substr( $current_link, strlen( $current_link ) - strlen( $cat_link ) ) != $cat_link) { // the current links does not end with the category link
-									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catid)).'">'.$item->category_title.'</a>'; // keep linking in category view because of sub-categories
+									$info_block .= '<a class="detail_data" href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catid)).'">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</a>'; // keep linking in category view because of sub-categories
 								} else {
-									$info_block .= '<span class="detail_data">'.$item->category_title.'</span>';
+									$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 								}
 							}
 						} else {
-							$info_block .= '<span class="detail_data">'.$item->category_title.'</span>';
+							$info_block .= '<span class="detail_data">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</span>';
 						}
 
 						$info_block .= self::getPostData($value['prepend'], Text::_('PLG_CONTENT_ARTICLEDETAILS_PREPEND_CATEGORY'), $value['show_icon'], $icon_default, $value['icon']);
@@ -642,10 +642,10 @@ class Helper
 							if ($item_params->get('link_parent_category') && !$app->getInput()->getBool('print')) {
 								if ($view == 'article') {
 									if (!empty($item->parent_slug)) {
-										$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_slug)).'">'.$item->parent_title.'</a>';
+										$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_slug)).'">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 										$info_block .= Text::_('PLG_CONTENT_ARTICLEDETAILS_COMBOCATEGORIESSEPARATOR');
 									} else {
-										$info_block .= $item->parent_title;
+										$info_block .= htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false);
 										$info_block .= Text::_('PLG_CONTENT_ARTICLEDETAILS_COMBOCATEGORIESSEPARATOR');
 									}
 								} else {
@@ -655,15 +655,15 @@ class Helper
 									$cat_link = Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id));
 									$current_link = Uri::current();
 									if (substr( $current_link, strlen( $current_link ) - strlen( $cat_link ) ) != $cat_link) { // the current links does not end with the parent category link
-										$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id)).'">'.$item->parent_title.'</a>';
+										$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->parent_id)).'">'.htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 										$info_block .= Text::_('PLG_CONTENT_ARTICLEDETAILS_COMBOCATEGORIESSEPARATOR');
 									} else {
-										$info_block .= $item->parent_title;
+										$info_block .= htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false);
 										$info_block .= Text::_('PLG_CONTENT_ARTICLEDETAILS_COMBOCATEGORIESSEPARATOR');
 									}
 								}
 							} else {
-								$info_block .= $item->parent_title;
+								$info_block .= htmlspecialchars((string) $item->parent_title, ENT_QUOTES, 'UTF-8', false);
 								$info_block .= Text::_('PLG_CONTENT_ARTICLEDETAILS_COMBOCATEGORIESSEPARATOR');
 							}
 						}
@@ -672,9 +672,9 @@ class Helper
 						if ($item_params->get('link_category') && !$app->getInput()->getBool('print')) {
 							if ($view == 'article') {
 								if (!empty($item->catslug)) {
-									$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catslug)).'">'.$item->category_title.'</a>';
+									$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catslug)).'">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</a>';
 								} else {
-									$info_block .= $item->category_title;
+									$info_block .= htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false);
 								}
 							} else {
 
@@ -683,13 +683,13 @@ class Helper
 								$cat_link = Route::_(ContentRouteHelper::getCategoryRoute($item->catid));
 								$current_link = Uri::current();
 								if (substr( $current_link, strlen( $current_link ) - strlen( $cat_link ) ) != $cat_link) { // the current links does not end with the category link
-									$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catid)).'">'.$item->category_title.'</a>'; // keep linking in category view because of sub-categories
+									$info_block .= '<a href="'.Route::_(ContentRouteHelper::getCategoryRoute($item->catid)).'">'.htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false).'</a>'; // keep linking in category view because of sub-categories
 								} else {
-									$info_block .= $item->category_title;
+									$info_block .= htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false);
 								}
 							}
 						} else {
-							$info_block .= $item->category_title;
+							$info_block .= htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8', false);
 						}
 						//}
 
@@ -1270,9 +1270,9 @@ class Helper
 									}
 
 									if ($value['info'] == 'linkedtags' && !$app->getInput()->getBool('print')) {
-										$info_block .= '<a href="'.Route::_(TagsRouteHelper::getTagRoute($tag->id . ':' . $tag->alias)).'" class="detail_data'.$tag_class_attribute.'">'.$tag->title.'</a>';
+										$info_block .= '<a href="'.Route::_(TagsRouteHelper::getTagRoute($tag->id . ':' . $tag->alias)).'" class="detail_data'.$tag_class_attribute.'">'.htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8').'</a>';
 									} else {
-										$info_block .= '<span class="detail_data'.$tag_class_attribute.'">'.$tag->title.'</span>';
+										$info_block .= '<span class="detail_data'.$tag_class_attribute.'">'.htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8').'</span>';
 									}
 
 									$info_block .= '</span>';
@@ -1309,14 +1309,14 @@ class Helper
 									}
 
 									if ($value['info'] == 'tags') {
-										$info_block .= $tag->title;
+										$info_block .= htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8');
 									} else {
 										if (!$app->getInput()->getBool('print')) {
 											$info_block .= '<a href="'.Route::_(TagsRouteHelper::getTagRoute($tag->id . ':' . $tag->alias)).'">';
-											$info_block .= $tag->title;
+											$info_block .= htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8');
 											$info_block .= '</a>';
 										} else {
-											$info_block .= $tag->title;
+											$info_block .= htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8');
 										}
 									}
 

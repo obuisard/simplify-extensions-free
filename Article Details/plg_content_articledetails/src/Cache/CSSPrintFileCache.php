@@ -10,6 +10,7 @@ namespace SYW\Plugin\Content\ArticleDetails\Cache;
 defined('_JEXEC') or die;
 
 use SYW\Library\HeaderFilesCache;
+use SYW\Plugin\Content\ArticleDetails\Helper\AssetLocator;
 
 class CSSPrintFileCache extends HeaderFilesCache
 {
@@ -71,11 +72,9 @@ class CSSPrintFileCache extends HeaderFilesCache
 		// set the header
 		//$this->sendHttpHeaders('css');
 
-		include JPATH_ROOT . '/media/plg_content_articledetails/styles/print.css.php';
+		echo AssetLocator::render('print', 'base', $this->params);
 		if ($calendar) {
-			if (is_file(JPATH_ROOT . '/media/plg_content_articledetails/styles/calendars/' . $calendar . '/print.css.php')) {
-				include JPATH_ROOT . '/media/plg_content_articledetails/styles/calendars/' . $calendar . '/print.css.php';
-			}
+			echo AssetLocator::render('print', 'calendars/' . $calendar, $this->params);
 		}
 
 		return $this->compress(ob_get_clean());

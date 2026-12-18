@@ -1,0 +1,6 @@
+Article Details 6.5.0
+=====================
+# [MEDIUM] Fixed stored XSS through the author alias, keywords and tag titles shown in the details
+# [LOW] Fixed keywords not being encoded in search and smart search links
+# [LOW] Fixed unescaped category titles, popup link urls and checked out user name in details
+~ Moved php files from media to layouts folder (add-ons installing php files in media are still supported)

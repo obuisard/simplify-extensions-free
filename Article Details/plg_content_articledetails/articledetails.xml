@@ -1,24 +1,24 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="content" method="upgrade">
 	<name>PLG_CONTENT_ARTICLEDETAILS</name>
 	<author>Olivier Buisard</author>
-	<creationDate>09/24/2015</creationDate>
+	<creationDate>12/18/2026</creationDate>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>	
 	<authorEmail>olivier.buisard@simplifyyourweb.com</authorEmail>
 	<authorUrl>https://simplifyyourweb.com</authorUrl>
-	<version>6.4.0</version>
+	<version>6.5.0</version>
 	<description>PLG_CONTENT_ARTICLEDETAILS_XML_DESCRIPTION</description>
 	<namespace path="src">SYW\Plugin\Content\ArticleDetails</namespace>
 	
 	<media folder="media" destination="plg_content_articledetails">
 		<folder>images</folder>
-		<folder>styles</folder>
 	</media>
 	
 	<files>
 		<folder plugin="articledetails">services</folder>
 		<folder>forms</folder>
+		<folder>layouts</folder>
 		<folder>src</folder>
 		<filename>license.txt</filename>
 	</files>
