@@ -23,10 +23,15 @@ use Joomla\Filesystem\Folder;
  */
 class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 {
+	/**
+	 * A list of folders to be deleted only if they are empty (deepest first)
+	 */
+	protected $deleteFoldersIfEmpty = array();
+
 	/*
 	 * Minimum extensions library version required
 	 */
-	protected $minimumLibrary = '2.7.0';
+	protected $minimumLibrary = '2.8.0';
 
 	/**
 	 * Available languages
@@ -62,7 +67,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	    $this->minimumJoomla = '4.0.0';
 	    //$this->minimumPhp = JOOMLA_MINIMUM_PHP; // not needed
 	}
-	
+
 	/**
 	 * Called before any type of action
 	 *
@@ -76,7 +81,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 		if ($action === 'uninstall') {
 			return true;
 		}
-		
+
 		// checks minimum PHP and Joomla versions and that an upgrade is performed
 		if (!parent::preflight($action, $installer)) {
 		    return false;
@@ -106,7 +111,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	 * @return boolean True on success
 	 */
 	public function update($installer) {}
-	
+
 	/**
 	 * Called after any type of action
 	 *
@@ -193,90 +198,127 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 				if ($filenames != false) {
 					$this->deleteFiles = array_merge($this->deleteFiles, $filenames);
 				}
-			}		
-			
+			}
+
 			// +++ Migration Joomla 3 to Joomla 4
-			
+
 			// the old folders have not been removed on update so safe to do it here
 			if (is_dir(JPATH_SITE . '/modules/mod_trombinoscope/images')) {
-			
+
     			// move user files (substitutes)
-    			
+
     			$this->moveFile('common_user_styles.css', '/modules/mod_trombinoscope/themes', '/media/mod_trombinoscopecontacts/css', '-min');
     			$this->moveFile('substitute_styles.css', '/modules/mod_trombinoscope/themes', '/media/mod_trombinoscopecontacts/css', '-min');
-    			
+
     			// move known additional files (themes)
     			// best to re-install (so it can be removed properly, if needed) but help the user here
-    			
+
     			if (is_dir(JPATH_SITE . '/media/syw_trombinoscopecontacts/themes/canary')) {
-    			    
+
     			    $this->copyFile('WebfontLicense.txt', '/media/syw_trombinoscopecontacts/themes/canary', '/media/mod_trombinoscopecontacts/css/fonts');
     			    $this->copyFile('VerbBlack-webfont.eot', '/media/syw_trombinoscopecontacts/themes/canary', '/media/mod_trombinoscopecontacts/css/fonts');
     			    $this->copyFile('VerbBlack-webfont.svg', '/media/syw_trombinoscopecontacts/themes/canary', '/media/mod_trombinoscopecontacts/css/fonts');
     			    $this->copyFile('VerbBlack-webfont.ttf', '/media/syw_trombinoscopecontacts/themes/canary', '/media/mod_trombinoscopecontacts/css/fonts');
     			    $this->copyFile('VerbBlack-webfont.woff', '/media/syw_trombinoscopecontacts/themes/canary', '/media/mod_trombinoscopecontacts/css/fonts');
-    			    
+
     			    //$this->deleteFolders[] = '/media/syw_trombinoscopecontacts/themes/canary';
-    			    
+
     			    if (is_dir(JPATH_SITE . '/modules/mod_trombinoscope/themes/canary')) {
-    			        
+
     			        $this->copyFile('style.css.php', '/modules/mod_trombinoscope/themes/canary', '/media/mod_trombinoscopecontacts/styles/themes/canary');
-    			        
+
     			        if (is_file(JPATH_SITE . '/modules/mod_trombinoscope/themes/canary/images/canary_card_landscape.png')
     			            && $this->isFolderReady('/media/mod_trombinoscopecontacts/images/themes')) {
     			            rename(JPATH_SITE . '/modules/mod_trombinoscope/themes/canary/images/canary_card_landscape.png', JPATH_SITE . '/media/mod_trombinoscopecontacts/images/themes/canary.png');
     			        }
     			    }
     			}
-    			
+
     			// delete old media folder
     			// DO NOT REMOVE to allow users to move their own theme files
-    			
+
     			//$this->deleteFolders[] = '/media/syw_trombinoscopecontacts';
-    			
+
     			// remove data from /cache if coming from Joomla 3.10
-    			
+
     			$this->deleteFolders[] = '/cache/mod_trombinoscopecontacts';
-    			
+
     			// delete files and folders for module
-    			
+
     			$this->deleteFolders[] = '/modules/mod_trombinoscope/fields';
     			$this->deleteFolders[] = '/modules/mod_trombinoscope/images';
     			//$this->deleteFolders[] = '/modules/mod_trombinoscope/themes'; // could contain user made theme files or additional downloads
-    			
+
     			$this->deleteFiles[] = '/modules/mod_trombinoscope/headerfilesmaster.php';
     			$this->deleteFiles[] = '/modules/mod_trombinoscope/helper.php';
 			}
-						
+
 			// +++ End Migration
-			
+
 			// data migration for changes in the parameters
-			
+
 			$this->migrateData();
 
 			// remove files
 
 			$this->deleteFiles[] = '/media/mod_trombinoscopecontacts/css/common_styles-min.css';
+
+			// the core style PHP files moved from /media to the extension's layouts folder
+			// remove only the core ones, one by one: add-ons still install and run from /media (backward compatibility)
+			// a folder is removed afterwards only if it is left empty
+
+			$base = '/media/mod_trombinoscopecontacts';
+
+			$coreFiles = array(
+				'styles/index.html',
+				'styles/style.css.php',
+				'styles/themes/original/style.css.php',
+				'styles/themes/picturebackground/style.css.php',
+				'styles/themes/pictureslide/style.css.php',
+			);
+
+			foreach ($coreFiles as $file) {
+				$this->deleteFiles[] = $base . '/' . $file;
+			}
+
+			// deepest folders first
+			foreach (array('styles/themes/original', 'styles/themes/picturebackground', 'styles/themes/pictureslide', 'styles/themes', 'styles') as $folder) {
+				$this->deleteFoldersIfEmpty[] = $base . '/' . $folder;
+			}
 		}
 
 		$this->removeFiles();
+		$this->removeEmptyFolders();
 
 		return true;
 	}
-	
+
+	/**
+	 * Remove the folders in the given array only if they are empty (a folder still holding add-on files is kept)
+	 */
+	private function removeEmptyFolders()
+	{
+		foreach ($this->deleteFoldersIfEmpty as $folder) {
+			$path = JPATH_ROOT . $folder;
+			if (is_dir($path) && count(array_diff(scandir($path), array('.', '..'))) === 0) {
+				Folder::delete($path);
+			}
+		}
+	}
+
 	private function migrateData()
 	{
 	    $db = Factory::getDBO();
-	    
+
 	    $query = $db->getQuery(true);
-	    
+
 	    $query->select('id');
 	    $query->select('params');
 	    $query->from('#__modules');
 	    $query->where($db->quoteName('module').'='.$db->quote('mod_trombinoscope'));
-	    
+
 	    $db->setQuery($query);
-	    
+
 	    $tc_instances = array();
 	    try {
 	        $tc_instances = $db->loadObjectList();
@@ -284,36 +326,36 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	        //Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 	        return false;
 	    }
-	    
+
 	    foreach ($tc_instances as $tc_instance) {
-	        
+
 	        $instance_params = json_decode($tc_instance->params, true);
-	        
+
 	        $changes_made = false;
-	        
+
 	        // move card shadow to new value
-	        
+
 	        if (isset($instance_params['card_shadow'])) {
-	            
+
 	            if (is_numeric($instance_params['card_shadow']) && intval($instance_params['card_shadow']) == 0) {
-	                $instance_params['card_shadow'] = 'none';	                
+	                $instance_params['card_shadow'] = 'none';
 	                $changes_made = true;
 	            } else if (is_numeric($instance_params['card_shadow']) && intval($instance_params['card_shadow']) == 1) {
-	                $instance_params['card_shadow'] = 'sm';	                
+	                $instance_params['card_shadow'] = 'sm';
 	                $changes_made = true;
 	            }
 	        }
-	        
+
 	        if ($changes_made) {
-	            
+
 	            $query->clear();
-	            
+
 	            $query->update('#__modules');
 	            $query->set($db->quoteName('params').'='.$db->quote(json_encode($instance_params)));
 	            $query->where($db->quoteName('id').'='.$db->quote($tc_instance->id));
-	            
+
 	            $db->setQuery($query);
-	            
+
 	            try {
 	                $db->execute();
 	            } catch (ExecutionFailureException $e) {
@@ -322,15 +364,15 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	            }
 	        }
 	    }
-	    
+
 	    return true;
 	}
-	
+
 	private function isFolderReady($extra_path)
 	{
 	    $path = JPATH_SITE;
 	    $folders = explode('/', trim($extra_path, '/'));
-	    
+
 	    foreach ($folders as $folder) {
 	        $path .= '/' . $folder;
 	        if (!is_dir($path)) {
@@ -340,10 +382,10 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	            }
 	        }
 	    }
-	    
+
 	    return true;
 	}
-	
+
 	private function moveFile($file, $source, $destination, $minified_version = '')
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -351,10 +393,10 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_TROMBINOSCOPE_ERROR_CANNOTMOVEFILE', $file), 'warning');
 	        }
 	    }
-	    
+
 	    if ($minified_version) {
     	    $file_name = File::stripExt($file);
-    	    
+
     	    if (class_exists('\Joomla\Filesystem\File') && method_exists('\Joomla\Filesystem\File', 'getExt')) {
     	        // Joomla 5 and 6
     	        $file_extension = \Joomla\Filesystem\File::getExt($file);
@@ -362,9 +404,9 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
     	        // Joomla 4 fallback
     	        $file_extension = \Joomla\CMS\Filesystem\File::getExt($file);
     	    }
-    	    
+
     	    $file = $file_name . $minified_version . '.' . $file_extension;
-    	    
+
     	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
     	        if (!$this->isFolderReady($destination) || !File::move(JPATH_SITE . $source . '/' . $file, JPATH_SITE . $destination . '/' . $file)) {
     	            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_TROMBINOSCOPE_ERROR_CANNOTMOVEFILE', $file), 'warning');
@@ -372,7 +414,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
     	    }
 	    }
 	}
-	
+
 	private function copyFile($file, $source, $destination)
 	{
 	    if (is_file(JPATH_SITE . $source . '/' . $file)) {
@@ -381,13 +423,13 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	        }
 	    }
 	}
-	
+
 	private function enableExtension($type, $element, $folder = '', $enable = true)
 	{
 	    $db = Factory::getDBO();
-	    
+
 	    $query = $db->getQuery(true);
-	    
+
 	    $query->update($db->quoteName('#__extensions'));
 	    if ($enable) {
 	        $query->set($db->quoteName('enabled').' = 1');
@@ -399,16 +441,16 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	    if ($folder) {
 	        $query->where($db->quoteName('folder').' = '.$db->quote($folder));
 	    }
-	    
+
 	    $db->setQuery($query);
-	    
+
 	    try {
 	        $db->execute();
 	    } catch (ExecutionFailureException $e) {
 	        Factory::getApplication()->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
 	        return false;
 	    }
-	    
+
 	    return true;
 	}
 
@@ -526,24 +568,24 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	private function installOrUpdatePackage($installer, $package_name, $installation_type = 'install')
 	{
 	    // Get the path to the package
-	    
+
 	    $sourcePath = $installer->getParent()->getPath('source');
 	    $sourcePackage = $sourcePath . '/packages/'.$package_name.'.zip';
-	    
+
 	    // Extract and install the package
-	    
+
 	    $package = InstallerHelper::unpack($sourcePackage);
 	    if ($package === false || (is_array($package) && $package['type'] === false)) {
 	        return false;
 	    }
-	    
+
 	    $tmpInstaller = new Installer();
-	    
+
 	    // Joomla 6+ requires the database to be set explicitly
 	    if (method_exists($tmpInstaller, 'setDatabase')) {
 	        $tmpInstaller->setDatabase(Factory::getDbo());
 	    }
-	    
+
 	    if ($installation_type === 'install') {
 	        return $tmpInstaller->install($package['dir']);
 	    } else {
@@ -557,7 +599,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 	private function installOrUpdateLibrary($installer)
 	{
 		if (!is_dir(JPATH_ROOT . '/libraries/syw') || !is_dir(JPATH_ROOT . '/plugins/system/syw')) {
-		    
+
 		    if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary')) {
 		        Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_INSTALLFAILED').'<br /><a href="'.$this->libraryDownloadLink.'" target="_blank">'.Text::_('SYWLIBRARY_DOWNLOAD').'</a>', 'error');
 		        return false;
@@ -568,7 +610,7 @@ class Pkg_TrombinoscopeInstallerScript extends InstallerScript
 
 			$library_version = strval(simplexml_load_file(JPATH_ADMINISTRATOR . '/manifests/libraries/syw.xml')->version);
 			if (!version_compare($library_version, $this->minimumLibrary, 'ge')) {
-			    
+
 			    if (!$this->installOrUpdatePackage($installer, 'pkg_sywlibrary', 'update')) {
 			        Factory::getApplication()->enqueueMessage(Text::_('SYWLIBRARY_UPDATEFAILED').'<br />'.Text::_('SYWLIBRARY_UPDATE'), 'error');
 			        return false;

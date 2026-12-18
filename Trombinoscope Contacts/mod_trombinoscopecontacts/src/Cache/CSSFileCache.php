@@ -10,6 +10,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use SYW\Library\HeaderFilesCache;
+use SYW\Module\TrombinoscopeContacts\Site\Helper\AssetLocator;
 
 class CSSFileCache extends HeaderFilesCache
 {
@@ -287,8 +288,8 @@ class CSSFileCache extends HeaderFilesCache
 		// set the header
 		//$this->sendHttpHeaders('css');
 
-		include JPATH_ROOT . '/media/mod_trombinoscopecontacts/styles/style.css.php';
-		include JPATH_ROOT . '/media/mod_trombinoscopecontacts/styles/themes/' . $theme . '/style.css.php';
+		echo AssetLocator::render('base', $this->params);
+		echo AssetLocator::render('themes/' . $theme, $this->params);
 
 		// image CSS filters
 

@@ -55,7 +55,7 @@ if ($remove_whitespaces) {
 <div id="te_<?php echo $class_suffix; ?>" class="te te_<?php echo $class_suffix; ?><?php echo $arrow_class; ?><?php echo $isMobile ? ' mobile' : ''; ?>"<?php echo $ajax_enabled ? ' data-trombinoscope-ajax=\'' . $ajax_data . '\'' : ''; ?>>
 
 	<?php if ($ajax_enabled) : ?>
-        <div class="trombinoscope-search-form">
+        <div class="trombinoscope-search-form m-3">
             <input type="text" class="form-control contact-search" placeholder="<?php echo Text::_('MOD_TROMBINOSCOPE_SEARCH_PLACEHOLDER'); ?>" />
         </div>
 	<?php endif; ?>

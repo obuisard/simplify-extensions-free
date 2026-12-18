@@ -11,7 +11,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Filesystem\Folder;
+use SYW\Module\TrombinoscopeContacts\Site\Helper\AssetLocator;
 use SYW\Library\Field\DynamicsingleselectField;
 
 class StyleselectField extends DynamicsingleselectField
@@ -24,10 +24,9 @@ class StyleselectField extends DynamicsingleselectField
 
 		$lang = Factory::getLanguage();
 
-		$path = '/media/mod_trombinoscopecontacts/styles/themes';
-		$imagepath = '/media/mod_trombinoscopecontacts/images/themes';
+				$imagepath = '/media/mod_trombinoscopecontacts/images/themes';
 
-		$optionsArray = Folder::folders(JPATH_SITE.$path);
+		$optionsArray = AssetLocator::getNames('themes');
 
 		foreach($optionsArray as $option) {
 

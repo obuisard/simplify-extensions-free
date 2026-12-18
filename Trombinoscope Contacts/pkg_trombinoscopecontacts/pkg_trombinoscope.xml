@@ -2,14 +2,14 @@
 <extension type="package" method="upgrade">
 	<name>PKG_TROMBINOSCOPE</name>
 	<author>Olivier Buisard</author>
-	<creationDate>10/19/2014</creationDate>
+	<creationDate>12/17/2026</creationDate>
 	<packagename>trombinoscope</packagename>
 	<copyright>Copyright (C) 2011 Simplify Your Web. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
 	<url>https://simplifyyourweb.com/</url>
 	<packager>Olivier Buisard</packager>
  	<packagerurl>https://simplifyyourweb.com/</packagerurl>
-	<version>4.17.0</version>
+	<version>4.18.0</version>
 	<changelogurl>https://updates.simplifyyourweb.com/free/trombinoscope/changelog.xml</changelogurl>
 	<description>PKG_TROMBINOSCOPE_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>
@@ -36,5 +36,5 @@
 	</files>
    <updateservers>
 		<server type="extension" priority="1" name="Trombinoscope Contacts auto updater">https://updates.simplifyyourweb.com/free/trombinoscope/trombinoscope-v3-update.xml</server>
-	</updateservers>	
+	</updateservers>
 </extension>
